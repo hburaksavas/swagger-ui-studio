@@ -1,10 +1,10 @@
 name: Verify and release Swagger UI Studio
 on:
   push:
-    branches: ['project/swagger-ui-studio']
+    branches: [main]
     tags: ['swagger-ui-studio-v*']
   pull_request:
-    branches: ['project/swagger-ui-studio']
+    branches: [main]
 permissions:
   contents: read
 jobs:

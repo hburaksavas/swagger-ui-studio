@@ -25,7 +25,7 @@ Spring Boot uygulamasından sunulan, Swagger ile aynı adreste çalışan bir AP
 </dependency>
 ```
 
-Maven Central'da yayımlanmadı. Kaynaktan `./mvnw.cmd install` (Linux/macOS: `./mvnw install`) ile yerel Maven deposuna kurun. [GitHub Release](https://github.com/hburaksavas/java-tools/releases/tag/swagger-ui-studio-v0.3.26) ayrıca starter JAR, sources JAR, çalıştırılabilir demo, Maven repository ZIP'i ve SHA256 dosyasını sunar.
+Maven Central'da yayımlanmadı. Kaynaktan `./mvnw.cmd install` (Linux/macOS: `./mvnw install`) ile yerel Maven deposuna kurun. [GitHub Release](https://github.com/hburaksavas/bs-tools/releases/tag/swagger-ui-studio-v0.3.26) ayrıca starter JAR, sources JAR, çalıştırılabilir demo, Maven repository ZIP'i ve SHA256 dosyasını sunar.
 
 Repository ZIP'ini örneğin `vendor/studio-maven` klasörüne açıp tüketen projeye şu repository'yi ekleyebilirsiniz. ZIP, starter'ın parent POM'unu da içerir; diğer bağımlılıklar Maven Central'dan çözülür.
 
@@ -96,7 +96,7 @@ Frontend testleri gerçek Swagger UI paketinin istek motorunu kullanarak auth t�
 
 ## Depo düzeni
 
-Bu proje bağımsız Git deposudur. Kaynak: [project/swagger-ui-studio](https://github.com/hburaksavas/java-tools/tree/project/swagger-ui-studio). Üst deponun `main` branch'inde submodule olarak listelenir. `AGENTS.md` yerel tutulur.
+Kaynak: [hburaksavas/swagger-ui-studio](https://github.com/hburaksavas/swagger-ui-studio). Geliştirme `main` branch'inde yapılır. Proje daha önce [bs-tools](https://github.com/hburaksavas/bs-tools) deposundaydı. `AGENTS.md` yerel tutulur.
 
 Teknik başvurular: [Springdoc customization](https://springdoc.org/index.html), [Swagger configuration](https://swagger.io/docs/open-source-tools/swagger-ui/usage/configuration/), [Swagger Client transport](https://github.com/swagger-api/swagger-js/blob/master/src/http/index.js).
 
