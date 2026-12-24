@@ -1,4 +1,4 @@
-# Tema ve response kataloğu — 0.3.26
+# Tema ve response kataloğu — 0.3.27
 
 Studio ve standart Swagger ortak renk ve ortam kullanır. Execute sahneleri yalnız API Studio içinde çalışır. System dışında 35 tema vardır.
 
