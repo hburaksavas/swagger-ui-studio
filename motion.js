@@ -12,21 +12,20 @@
     const baseDuration = bubble ? range(random, 7500, 12000) : rain ? range(random, 900, 1700) : rising ? range(random, 10000, 20000) : range(random, 15000, 32000);
     const duration = baseDuration / (.55 + depth * .65), sway = rain ? 0 : range(random, 2, 9) * depth;
     const alpha = rain ? range(random, .08, .2) : range(random, .18, .45) * depth;
-    const size = bubble ? 2 + depth * 6 : water ? range(random, 20, 65) : bird ? range(random, 14, 28) * depth : (effect === 'snow' ? range(random, 2, 5) : effect === 'leaves' || effect === 'petals' ? range(random, 7, 15) : range(random, 2, 4)) * (.5 + depth * .65);
+    const size = bubble ? 2 + depth * 6 : water ? range(random, 20, 65) : bird ? range(random, 14, 28) * depth : (effect === 'leaves' || effect === 'petals' ? range(random, 7, 15) : range(random, 2, 4)) * (.5 + depth * .65);
     const centerY = range(random, 10, 95), centerX = range(random, 2, 98);
     const frames = [];
     for (let i = 0; i <= 24; i++) {
       const p = i / 24, envelope = Math.min(1, p * 12, (1 - p) * 12);
       let x = origin + wind * p + sway * (Math.sin(wave + p * Math.PI * 2 * turns) - Math.sin(wave));
       let y = rising ? 110 - 125 * p : -12 + 125 * p;
-      if (!rain) y += Math.sin(p * Math.PI) * Math.sin(wave + p * 9) * (effect === 'snow' ? 1 : 3);
+      if (!rain) y += Math.sin(p * Math.PI) * Math.sin(wave + p * 9) * 3;
       if (rain) x = origin - rangeFixed(wind, 5, 11) * p;
       if (drifting) { x = -12 + 125 * p; y = centerY + Math.sin(wave + p * 8) * 5; }
       if (floating) { x = centerX + Math.sin(wave + p * Math.PI * 2) * 2.5; y = centerY + Math.cos(wave + p * Math.PI * 2) * 4; }
       if (code) { x = centerX; y = -35 + 165 * p; }
       if (sand) { x = -10 + 120 * p; y = 64 + centerY * .32 + Math.sin(wave + p * 12) * depth * 3; }
       if (star) { const angle = wave; const radius = 5 + 65 * p; x = 50 + Math.cos(angle) * radius; y = 42 + Math.sin(angle) * radius; }
-      if (effect === 'snow') x += Math.sin(wave + p * 4) * 5 * depth + Math.sin(p * Math.PI) * wind;
       if (effect === 'petals') { x += Math.sin(wave + p * 5) * 12 * depth; y += Math.sin(wave + p * 10) * 5 * depth; }
       if (bubble) {
         x = centerX + Math.sin(wave + p * 12) * depth * 1.6 + wind * p * .2;
@@ -37,6 +36,27 @@
       frames.push({ offset: p, transform: `translate3d(${x.toFixed(3)}vw,${y.toFixed(3)}vh,0)`, opacity: water || bubble ? alpha * Math.sin(p * Math.PI) ** 2 : floating ? alpha * (.15 + .85 * Math.sin(p * Math.PI) ** 2) : alpha * envelope });
     }
     return { frames, duration, phase, size, depth, direction, spin: range(random, -160, 160), spinDuration: range(random, 6000, 16000), length: range(random, 16, effect === 'rain-heavy' ? 75 : 42), angle: wave, color: Math.floor(random() * 4) };
+  }
+  // Nearer snow looks larger, softer and faster; every plane leans with the same wind.
+  const snowPlanes = {
+    far: { size: [1, 2], duration: [22000, 32000], alpha: [.3, .55], sway: [.3, .9], drift: 7, gust: 1.5 },
+    mid: { size: [2.4, 4], duration: [13000, 19000], alpha: [.5, .8], sway: [.8, 2], drift: 13, gust: 3.5 },
+    near: { size: [7, 12], duration: [8000, 11000], alpha: [.22, .38], sway: [1.5, 3], drift: 20, gust: 6 }
+  };
+  const snowPlane = i => i % 8 === 0 ? 'near' : [1, 4, 6].includes(i % 8) ? 'mid' : 'far';
+  function snowflake(plane, random = Math.random) {
+    const spec = snowPlanes[plane], origin = range(random, -28, 108), drift = spec.drift * range(random, .7, 1.3);
+    const sway = range(random, ...spec.sway), wave = range(random, 0, Math.PI * 2), turns = range(random, 1.2, 3);
+    const alpha = range(random, ...spec.alpha), frames = [];
+    for (let i = 0; i <= 36; i++) {
+      const p = i / 36, swing = wave + p * Math.PI * 2 * turns;
+      // A flake side-slips, and sinks more slowly at the ends of each swing.
+      const x = origin + drift * p + sway * (Math.sin(swing) + .35 * Math.sin(swing * 2.3 + wave));
+      const y = -4 + 110 * p + sway * .4 * Math.sin(swing * 2);
+      frames.push({ offset: p, transform: `translate3d(${x.toFixed(3)}vw,${y.toFixed(3)}vh,0)`, opacity: alpha });
+    }
+    return { frames, duration: range(random, ...spec.duration), phase: random(), size: range(random, ...spec.size), depth: 1,
+      direction: random() > .5 ? 1 : -1, spinDuration: range(random, 6000, 16000), length: 0, angle: wave, color: 0 };
   }
   function rangeFixed(value, min, max) { return min + Math.abs(value) / 12 * (max - min); }
   function bosphorus(layer) {
@@ -144,6 +164,14 @@
     layer.classList.add('organic'); const animations = [];
     if (effect === 'gulls') bosphorus(layer);
     let flock;
+    const planes = {};
+    if (effect === 'snow') for (const [name, spec] of Object.entries(snowPlanes)) {
+      const plane = planes[name] = root.document.createElement('div');
+      plane.className = `snow-plane ${name}`; layer.append(plane);
+      // Gusts share one clock, so the whole snowfall leans and settles together.
+      animations.push(plane.animate([0, .55, .15, 1, .35, 0].map(force => ({ transform: `translate3d(${force * spec.gust}vw,0,0)`, easing: 'ease-in-out' })),
+        { duration: 23000, iterations: Infinity }));
+    }
     for (let i = 0; i < count; i++) {
       // Keep the ocean's particle budget fixed, including the bubbles.
       const bubble = effect === 'ocean' && i % 4 === 1;
@@ -151,15 +179,15 @@
       if (effect === 'gulls' && slot === 0) {
         flock = { path: particle(effect), beat: range(Math.random, 4200, 5800), delay: -Math.random() * 4000 };
       }
-      const model = flock?.path ?? particle(bubble ? 'bubble' : effect);
+      const model = flock?.path ?? (effect === 'snow' ? snowflake(snowPlane(i)) : particle(bubble ? 'bubble' : effect));
       const carrier = root.document.createElement('span'), shape = root.document.createElement('i');
       if (effect === 'code-rain') { shape.textContent = Array.from({ length: 9 }, () => '01アイウエオカキクケコ'[Math.floor(Math.random() * 12)]).join('\n'); }
       shape.style.setProperty('--star-angle', `${model.angle}rad`);
       shape.className = `mote tone-${model.color}`;
       if (bubble) shape.classList.add('bubble');
       shape.style.setProperty('--mote-size', `${model.size}px`); shape.style.setProperty('--streak-length', `${model.length}px`);
-      shape.style.filter = `blur(${((1 - model.depth) * .65).toFixed(2)}px)`;
-      carrier.append(shape); layer.append(carrier);
+      if (effect !== 'snow') shape.style.filter = `blur(${((1 - model.depth) * .65).toFixed(2)}px)`;
+      carrier.append(shape); (planes[snowPlane(i)] ?? layer).append(carrier);
       const movement = carrier.animate(model.frames, { duration: model.duration, iterations: Infinity, easing: 'linear' }); movement.currentTime = model.phase * model.duration; animations.push(movement);
       if (flock) {
         // A shared flight path keeps the formation intact throughout the loop.
@@ -168,7 +196,7 @@
         shape.style.setProperty('--wing-duration', `${flock.beat}ms`);
         shape.style.setProperty('--wing-phase', `${flock.delay + slot * 300}ms`);
       }
-      if (effect === 'snow' && (i + 1) % 5 === 0) {
+      if (effect === 'snow' && i % 8 === 4) {
         shape.classList.add('crystal');
         const spin = shape.animate([{ transform: 'rotate(0deg)' }, { transform: `rotate(${model.direction * 360}deg)` }],
           { duration: model.spinDuration * 2, iterations: Infinity, easing: 'linear' });
@@ -216,6 +244,6 @@
     }
     return svg;
   }
-  const api = { particle, mount, lightning, lightningSvg };
+  const api = { particle, snowflake, mount, lightning, lightningSvg };
   if (typeof module !== 'undefined') module.exports = api; else root.SwaggerStudioMotion = api;
 })(globalThis);

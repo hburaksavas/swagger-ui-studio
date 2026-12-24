@@ -25,6 +25,20 @@ test('rain falls, embers rise and fireflies loop without falling', () => {
   assert.equal(firefly.frames[0].transform, firefly.frames.at(-1).transform);
   assert.ok(rain.duration < embers.duration);
 });
+test('snow always sinks and leans downwind, with nearer flakes larger and faster', () => {
+  const coords = frame => [...frame.transform.matchAll(/(-?[0-9.]+)(?:vw|vh)/g)].map(m => Number(m[1]));
+  const sample = plane => Array.from({ length: 60 }, () => motion.snowflake(plane));
+  const [far, mid, near] = ['far', 'mid', 'near'].map(sample);
+  for (const flake of [...far, ...mid, ...near]) {
+    const points = flake.frames.map(coords);
+    assert.ok(points.every(([, y], i) => !i || y > points[i - 1][1]), 'flakes never rise');
+    assert.ok(points[0][1] < -1 && points.at(-1)[1] > 101, 'loops outside the viewport');
+  }
+  for (const [back, front] of [[far, mid], [mid, near]]) {
+    assert.ok(Math.max(...back.map(f => f.size)) < Math.min(...front.map(f => f.size)));
+    assert.ok(Math.min(...back.map(f => f.duration)) > Math.max(...front.map(f => f.duration)));
+  }
+});
 test('mount cancels old animations and pauses when the document is hidden', t => {
   const dom = new JSDOM('<div id="layer"></div>', { runScripts: 'outside-only' }); t.after(() => dom.window.close());
   const w = dom.window, calls = []; let hidden = false;
@@ -112,8 +126,13 @@ test('seasonal motion separates synchronized gusts, flock paths and crystal rota
     const cleanup = w.SwaggerStudioMotion.mount(layer, effect, 9);
     const shapes = [...layer.querySelectorAll('.mote')];
     if (effect === 'snow') {
-      assert.deepEqual(shapes.filter(s => s.tracks), [shapes[4]]);
-      assert.match(shapes[4].tracks[0].frames.at(-1).transform, /-?360deg/);
+      const crystals = shapes.filter(s => s.tracks);
+      assert.deepEqual(crystals, [...layer.querySelectorAll('.crystal')]);
+      assert.equal(crystals.length, 1);
+      const planes = ['far', 'mid', 'near'].map(name => layer.querySelector('.snow-plane.' + name));
+      assert.deepEqual(planes.map(p => p.children.length), [4, 3, 2]);
+      assert.equal(new Set(planes.map(p => p.tracks[0].options.duration)).size, 1, 'planes share the gust clock');
+      assert.match(crystals[0].tracks[0].frames.at(-1).transform, /-?360deg/);
     } else if (effect === 'gulls') {
       assert.equal(layer.querySelectorAll('.bogaz-bridge').length, 1);
       for (const selector of ['.fishing', '.sailboat', '.bogaz-traffic.inbound', '.bogaz-traffic.outbound']) {

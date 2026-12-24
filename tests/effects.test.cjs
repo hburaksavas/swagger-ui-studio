@@ -30,7 +30,7 @@ test('every saved theme has a working palette, bounded scene and response recipe
   for (const theme of themes.catalog()) {
     themes.set(theme.id); assert.equal(themes.preference(), theme.id);
     assert.ok(themes.responseRecipe()); assert.match(themes.variables(), /--st-accent:#[0-9a-f]{6}/i);
-    assert.ok(w.document.querySelectorAll('#brsvs-theme-effects span').length <= 42);
+    assert.ok(w.document.querySelectorAll('#brsvs-theme-effects span').length <= (theme.id === 'winter' ? 80 : 42));
     const effect = w.SwaggerStudioResponseEffects.start(w.document.getElementById('response'));
     assert.equal(effect.node.dataset.state, 'pending'); assert.ok(effect.node.classList.contains(themes.responseRecipe()));
     effect.finish(200); assert.equal(effect.node.dataset.state, 'success'); effect.remove();

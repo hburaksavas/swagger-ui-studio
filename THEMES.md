@@ -7,7 +7,7 @@ Studio ve standart Swagger ortak renk ve ortam kullanır. Execute sahneleri yaln
 | system | System | İşletim sistemine göre sade açık/koyu | Işık/halka |
 | light | Daylight | Açık ve sade | Yumuşak halka |
 | dark | Midnight | Koyu ve sade | Mor ışık yayılması |
-| winter | Winter | Kar ve yavaşça dönen kristaller | Kristaller ve buz kenarı |
+| winter | Winter | Üç derinlik katmanında, ortak rüzgârla yağan kar ve yavaşça dönen kristaller | Kristaller ve buz kenarı |
 | rainy-night | Rainy Night | İnce yağmur | Su halkası |
 | sakura | Sakura | Rüzgârla birlikte savrulan pembe çiçek yaprakları | Kısa yaprak dağılımı |
 | ocean | Ocean | Su ışığı ve kabarcıklar | Su halkası |

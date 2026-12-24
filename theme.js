@@ -70,7 +70,7 @@
     winter: {
       day: { bg: '#edf5f8', panel: '#fbfeff', input: '#e4eff4', text: '#274557', muted: '#617d8c', line: '#c3d9e2', accent: '#327e9e', soft: '#d1e8f0', code: '#f3f9fb', snow: '#6096aa', mode: 'light' },
       sunset: { bg: '#211d2e', panel: '#2c283c', input: '#39344c', text: '#f0e6ed', muted: '#b4a0b5', line: '#56465e', accent: '#edb5ac', soft: '#503b50', code: '#241f32', snow: '#edc8de', mode: 'dark' },
-      night: { bg: '#060f1e', panel: '#0c1b2e', input: '#132a42', text: '#dcebf8', muted: '#8aa7c3', line: '#26415e', accent: '#a6cfee', soft: '#1a354f', code: '#081426', snow: '#d2e7ff', mode: 'dark' }
+      night: { bg: '#070e2b', panel: '#0d183d', input: '#152451', text: '#e0e8fb', muted: '#93a6d3', line: '#2b3e75', accent: '#a9c4ff', soft: '#1d3068', code: '#0a1233', snow: '#dce7ff', mode: 'dark' }
     }
   };
   const key = 'brsvs:studio:theme-v2';
@@ -110,7 +110,7 @@
     if (sceneCleanup) { motionCleanup = sceneCleanup; raiseEffects(); return; }
     if (['rain', 'rain-heavy'].includes(effect)) { const bolt = window.SwaggerStudioMotion?.lightningSvg(); if (bolt) { bolt.classList.add('distant-lightning'); layer.append(bolt); } }
     const scenes = ['aurora','ocean','neon','grid','paper'];
-    const count = effect === 'code-rain' ? 16 : effect === 'desert' ? 28 : effect === 'starfield' ? 32 : effect === 'ocean' ? 14 : effect === 'gulls' ? 9 : effect === 'snow' ? 42 : effect === 'stars' ? 30 : scenes.includes(effect) ? 3 : 24;
+    const count = effect === 'code-rain' ? 16 : effect === 'desert' ? 28 : effect === 'starfield' ? 32 : effect === 'ocean' ? 14 : effect === 'gulls' ? 9 : effect === 'snow' ? 80 : effect === 'stars' ? 30 : scenes.includes(effect) ? 3 : 24;
     motionCleanup = window.SwaggerStudioMotion?.mount(layer, effect, count);
     if (motionCleanup) { raiseEffects(); return; }
     for (let i = 0; i < count; i++) {
